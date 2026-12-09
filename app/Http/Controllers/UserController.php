@@ -10,31 +10,29 @@ use Illuminate\Support\Facades\Storage;
 class UserController extends Controller
 {
     public function index(Request $request)
-{
-    $perPage = in_array($request->per_page, [10, 25, 50, 100]) ? (int)$request->per_page : 10;
+    {
+        $perPage = in_array($request->per_page, [10, 25, 50, 100]) ? (int) $request->per_page : 10;
 
-    $users = User::latest()
-        ->when($request->filled('search'), fn($q) =>
-            $q->where('name', 'like', '%'.$request->search.'%')
-              ->orWhere('email', 'like', '%'.$request->search.'%')
-        )
-        ->when($request->filled('role'), fn($q) =>
-            $q->where('role', $request->role)
-        )
-        ->paginate($perPage)
-        ->appends($request->query());
+        $users = User::latest()
+            ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('email', 'like', '%'.$request->search.'%')
+            )
+            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->role)
+            )
+            ->paginate($perPage)
+            ->appends($request->query());
 
-    return view('users', compact('users'));
-}
+        return view('users', compact('users'));
+    }
 
     public function store(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
-            'role'     => 'required|in:manajer,superadmin,petugas,security',
-            'avatar'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'role' => 'required|in:manajer,superadmin,petugas,security',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $avatarPath = null;
@@ -43,11 +41,11 @@ class UserController extends Controller
         }
 
         User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
+            'name' => $request->name,
+            'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
-            'avatar'   => $avatarPath,
+            'role' => $request->role,
+            'avatar' => $avatarPath,
         ]);
 
         return back()->with('success', 'User berhasil ditambahkan.');
@@ -56,17 +54,17 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email,'.$user->id,
-            'role'     => 'required|in:manajer,superadmin,petugas,security',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,'.$user->id,
+            'role' => 'required|in:manajer,superadmin,petugas,security',
             'password' => 'nullable|min:6',
-            'avatar'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $data = [
-            'name'  => $request->name,
+            'name' => $request->name,
             'email' => $request->email,
-            'role'  => $request->role,
+            'role' => $request->role,
         ];
 
         if ($request->filled('password')) {
@@ -74,7 +72,9 @@ class UserController extends Controller
         }
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
             $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
@@ -89,17 +89,24 @@ class UserController extends Controller
             return back()->with('error', 'Tidak dapat menghapus akun yang sedang aktif.');
         }
 
-        if ($user->avatar) Storage::disk('public')->delete($user->avatar);
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
 
         $user->delete();
+
         return back()->with('success', 'User berhasil dihapus.');
     }
-        public function updateAvatar(Request $request)
+
+    public function updateAvatar(Request $request)
     {
         $request->validate(['avatar' => ['required', 'image', 'max:2048']]);
         $user = auth()->user();
-        if ($user->avatar) Storage::disk('public')->delete($user->avatar);
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
         $user->update(['avatar' => $request->file('avatar')->store('avatars', 'public')]);
+
         return back()->with('success', 'Foto profil berhasil diubah.');
     }
 
@@ -110,6 +117,7 @@ class UserController extends Controller
             Storage::disk('public')->delete($user->avatar);
             $user->update(['avatar' => null]);
         }
+
         return back()->with('success', 'Foto profil berhasil dihapus.');
     }
 }

@@ -11,7 +11,7 @@ class Building extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        
+
         'name',
         'description',
         'marker_lat',
@@ -38,6 +38,7 @@ class Building extends Model
         'rotation_deg' => 'float',
         'deleted_at' => 'datetime',
     ];
+
     protected static function boot()
     {
         parent::boot();
@@ -57,5 +58,4 @@ class Building extends Model
     {
         return $this->hasMany(BuildingFloor::class)->orderBy('floor_number');
     }
-
 }

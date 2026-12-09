@@ -357,8 +357,22 @@
                                 <button id="oBtnMarkError" type="button" class="mt-2 w-full px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Submit Error</button>
                             </div>
                             @else
-                            <div class="rounded-lg border border-white/10 bg-gray-800/30 px-3 py-3 text-xs text-gray-400 text-center">
-                                Anda hanya memiliki akses lihat. Hubungi petugas untuk maintenance.
+                            <div class="space-y-2 pt-1">
+                                <div id="oSecurityErrorStatus" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400 text-center font-medium">
+                                    CCTV sedang dalam status Error.
+                                </div>
+                                <button id="oBtnSecurityReportError" type="button"
+                                    onclick="openSecurityReportOutdoorModal()"
+                                    class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-lg shadow-red-600/20 transition">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                                    </svg>
+                                    Laporkan Error CCTV
+                                </button>
+                                <div class="rounded-lg border border-white/10 bg-gray-800/30 px-3 py-2 text-[11px] text-gray-400 text-center">
+                                    Sebagai Security ({{ auth()->user()->name }}), Anda dapat melaporkan error CCTV dengan 1-klik konfirmasi.
+                                </div>
                             </div>
                             @endif
                         </div>
@@ -440,6 +454,37 @@
         <div class="flex gap-2">
             <button id="oBtnDeleteCctvCancel" type="button" class="flex-1 px-3 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 text-sm">Batal</button>
             <button id="oBtnDeleteCctvConfirm" type="button" class="flex-1 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+{{-- MODAL KONFIRMASI LAPOR ERROR SECURITY (OUTDOOR) --}}
+<div id="modalSecurityReportOutdoorCctv" class="fixed inset-0 z-[999] hidden items-center justify-center">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeSecurityReportOutdoorModal()"></div>
+    <div id="modalSecurityReportOutdoorPanel" class="relative z-10 w-full max-w-sm mx-4 rounded-2xl border border-red-500/30 bg-gray-900 shadow-2xl p-6 space-y-4 transition-all duration-300 scale-95 opacity-0">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-white">Konfirmasi Lapor Error</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Laporkan error pada <span id="securityReportOutdoorCctvName" class="text-white font-semibold"></span>?</p>
+            </div>
+        </div>
+        <div class="rounded-lg bg-gray-800/60 border border-white/5 p-3 text-xs text-gray-300 space-y-1">
+            <p>Sistem akan langsung:</p>
+            <ul class="list-disc list-inside text-gray-400 space-y-0.5 text-[11px]">
+                <li>Mengubah status CCTV menjadi <span class="text-red-400 font-medium">Error</span></li>
+                <li>Memicu alarm notifikasi sistem</li>
+                <li>Mencatat pelapor otomatis atas nama <span class="text-white font-medium">{{ auth()->user()->name }}</span></li>
+            </ul>
+        </div>
+        <div class="flex gap-2">
+            <button id="btnCancelSecurityReportOutdoor" type="button" onclick="closeSecurityReportOutdoorModal()" class="flex-1 px-3 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 text-sm font-medium">Batal</button>
+            <button id="btnConfirmSecurityReportOutdoor" type="button" onclick="submitSecurityReportOutdoor()" class="flex-1 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Ya, Laporkan Error</button>
         </div>
     </div>
 </div>
@@ -627,6 +672,7 @@
         destroy:         "{{ url('/outdoor-cctvs') }}/__ID__",
         markMaintenance: "{{ url('/outdoor-cctvs') }}/__ID__/mark-maintenance",
         markError:       "{{ url('/outdoor-cctvs') }}/__ID__/mark-error",
+        securityReportError: "{{ url('/outdoor-cctvs') }}/__ID__/security-report-error",
     };
     const CCTV_IMAGES_OUTDOOR = {
         dome:   '{{ asset("images/cctv/dome.png") }}',
@@ -637,6 +683,8 @@
     const _stats = {
         totalOutdoorError:        {{ $totalOutdoorError }},
         totalOutdoorUnmaintained: {{ $totalOutdoorUnmaintained }},
+        totalIndoorError:         {{ $totalErrorAll }},
+        totalIndoorUnmaintained:  {{ $totalUnmaintainedAll }},
         totalErrorGabungan:       {{ $totalErrorGabungan }},
         totalUnmaintainedGabungan:{{ $totalUnmaintainedGabungan }},
     };
@@ -678,11 +726,17 @@ function updateStatDisplay() {
         maintEl.textContent = _stats.totalUnmaintainedGabungan;
         maintEl.className = `text-2xl font-bold leading-none ${_stats.totalUnmaintainedGabungan > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}`;
     }
+    const ie = $('statIndoorError');
+    if (ie)  ie.textContent = 'Indoor: ' + (_stats.totalIndoorError ?? 0);
+
+    const im = $('statIndoorMaintenance');
+    if (im)  im.textContent = 'Indoor: ' + (_stats.totalIndoorUnmaintained ?? 0);
+
     const oe = $('statOutdoorError');
-    if (oe)  oe.textContent = 'Outdoor: ' + _stats.totalOutdoorError;         // ← tambah prefix
+    if (oe)  oe.textContent = 'Outdoor: ' + (_stats.totalOutdoorError ?? 0);
 
     const om = $('statOutdoorMaintenance');
-    if (om)  om.textContent = 'Outdoor: ' + _stats.totalOutdoorUnmaintained;  // ← tambah prefix
+    if (om)  om.textContent = 'Outdoor: ' + (_stats.totalOutdoorUnmaintained ?? 0);
 }
 
 function updateOutdoorStatsFromChange(oldCctv, newCctv) {
@@ -770,14 +824,11 @@ function initSse() {
         .then(d => {
             _stats.totalOutdoorError         = d.totalOutdoorError;
             _stats.totalOutdoorUnmaintained  = d.totalOutdoorUnmaintained;
+            _stats.totalIndoorError          = d.totalIndoorError;
+            _stats.totalIndoorUnmaintained   = d.totalIndoorUnmaintained;
             _stats.totalErrorGabungan        = d.totalErrorGabungan;
             _stats.totalUnmaintainedGabungan = d.totalUnmaintainedGabungan;
             updateStatDisplay();
-
-            const ie = $('statIndoorError');
-            if (ie) ie.textContent = 'Indoor: ' + d.totalIndoorError;
-            const im = $('statIndoorMaintenance');
-            if (im) im.textContent = 'Indoor: ' + d.totalIndoorUnmaintained;
 
             if (d.buildingStats && window.__BUILDINGS__) {
                 window.__BUILDINGS__ = window.__BUILDINGS__.map(b => {
@@ -1058,6 +1109,17 @@ function showOutdoorInfo(cctv) {
     $('outdoorCctvDetail').classList.remove('hidden');
     $('btnCloseOutdoorInfo').classList.remove('hidden');
     $('oErrorFormWrap')?.classList.add('hidden');
+    const secBtn = $('oBtnSecurityReportError');
+    const secStatus = $('oSecurityErrorStatus');
+    if (secBtn && secStatus) {
+        if (cctv.is_error) {
+            secStatus.classList.remove('hidden');
+            secBtn.classList.add('hidden');
+        } else {
+            secStatus.classList.add('hidden');
+            secBtn.classList.remove('hidden');
+        }
+    }
 const ackWrap = $('oAckWrap');
 if (ackWrap) {
     const alreadyAcked = !!cctv.error_acknowledged_at || (window._isAcknowledged?.(cctv.id) ?? false);
@@ -1169,6 +1231,62 @@ async function outdoorMarkError() {
         clearOutdoorFieldError('oErrorDescription');
         updateOutdoorStatsFromChange(oldCctv, resp.cctv);
         renderOutdoorList();
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        window.unlockSubmit(btn);
+    }
+}
+
+// PELAPORAN ERROR OLEH SECURITY (OUTDOOR)
+function openSecurityReportOutdoorModal() {
+    if (!selectedOutdoor) return;
+    const nameEl = $('securityReportOutdoorCctvName');
+    if (nameEl) nameEl.textContent = selectedOutdoor.name;
+    const m = $('modalSecurityReportOutdoorCctv');
+    const p = $('modalSecurityReportOutdoorPanel');
+    if (!m || !p) return;
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    requestAnimationFrame(() => {
+        p.classList.remove('scale-95', 'opacity-0');
+        p.classList.add('scale-100', 'opacity-100');
+    });
+}
+
+function closeSecurityReportOutdoorModal() {
+    const m = $('modalSecurityReportOutdoorCctv');
+    const p = $('modalSecurityReportOutdoorPanel');
+    if (!m || !p) return;
+    p.classList.remove('scale-100', 'opacity-100');
+    p.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }, 200);
+}
+
+async function submitSecurityReportOutdoor() {
+    if (!selectedOutdoor) return;
+    const btn = $('btnConfirmSecurityReportOutdoor');
+    if (!window.lockSubmit(btn, 'Melaporkan...')) return;
+
+    try {
+        const oldCctv = { ...selectedOutdoor };
+        const resp = await apiFetch(window.__OUTDOOR_ROUTES__.securityReportError.replace('__ID__', selectedOutdoor.id), {
+            method: 'POST'
+        });
+        selectedOutdoor = resp.cctv;
+        outdoorCctvs = outdoorCctvs.map(c => c.id === resp.cctv.id ? resp.cctv : c);
+        const ex = outdoorMarkers.get(resp.cctv.id);
+        if (ex) { window.map.removeLayer(ex.marker); outdoorMarkers.delete(resp.cctv.id); }
+        addOutdoorMarker(resp.cctv, activeTab === 'outdoor');
+        highlightOutdoorMarker(resp.cctv.id);
+        showOutdoorInfo(resp.cctv);
+        showToast('Error CCTV berhasil dilaporkan.', 'error');
+        updateOutdoorStatsFromChange(oldCctv, resp.cctv);
+        renderOutdoorList();
+        closeSecurityReportOutdoorModal();
     } catch (err) {
         showToast(err.message, 'error');
     } finally {

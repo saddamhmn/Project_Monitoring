@@ -12,16 +12,17 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        if (!isset(static::$cache[$key])) {
+        if (! isset(static::$cache[$key])) {
             static::$cache[$key] = static::where('key', $key)->value('value');
         }
+
         return static::$cache[$key] ?? $default;
     }
 
     public static function set(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
-        static::$cache[$key] = $value; 
+        static::$cache[$key] = $value;
     }
 
     public static function clearCache(): void
@@ -44,18 +45,18 @@ class Setting extends Model
         return (int) static::get('threshold_due_hours', 24);
     }
 
- 
     public static function overdueHours(): int
     {
         return (int) static::get('threshold_overdue_hours', 72);
     }
-    public static function colorDue(): string
-{
-    return static::get('color_due', '#f97316');
-}
 
-public static function colorOverdue(): string
-{
-    return static::get('color_overdue', '#ef4444'); 
-}
+    public static function colorDue(): string
+    {
+        return static::get('color_due', '#f97316');
+    }
+
+    public static function colorOverdue(): string
+    {
+        return static::get('color_overdue', '#ef4444');
+    }
 }

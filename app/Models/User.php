@@ -18,16 +18,16 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-    'name', 'email', 'password', 'role', 'avatar',
-];
+        'name', 'email', 'password', 'role', 'avatar',
+    ];
 
-public function isOnline(): bool
-{
-    return \DB::table('sessions')
-        ->where('user_id', $this->id)
-        ->where('last_activity', '>=', now()->subMinutes(5)->timestamp)
-        ->exists();
-}
+    public function isOnline(): bool
+    {
+        return \DB::table('sessions')
+            ->where('user_id', $this->id)
+            ->where('last_activity', '>=', now()->subMinutes(5)->timestamp)
+            ->exists();
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -51,8 +51,9 @@ public function isOnline(): bool
             'password' => 'hashed',
         ];
     }
+
     public function hasRole(string ...$roles): bool
-{
-    return in_array($this->role, $roles);
-}
+    {
+        return in_array($this->role, $roles);
+    }
 }

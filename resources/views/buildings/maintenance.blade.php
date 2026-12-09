@@ -183,9 +183,22 @@
                             </button>
                         </div>
                         @else
-                        <div class="rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-gray-800/30 px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center mt-2">
-                            <svg class="mx-auto mb-1.5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            Anda hanya memiliki akses lihat.<br>Hubungi petugas untuk melakukan maintenance.
+                        <div class="space-y-2 pt-1 mt-2">
+                            <div id="securityIndoorErrorStatus" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400 text-center font-medium">
+                                CCTV sedang dalam status Error.
+                            </div>
+                            <button id="btnSecurityReportError" type="button"
+                                onclick="openSecurityReportIndoorModal()"
+                                class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-lg shadow-red-600/20 transition">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                                Laporkan Error CCTV
+                            </button>
+                            <div class="rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-gray-800/30 px-3 py-2 text-[11px] text-gray-500 dark:text-gray-400 text-center">
+                                Sebagai Security ({{ auth()->user()->name }}), Anda dapat melaporkan error CCTV dengan 1-klik konfirmasi.
+                            </div>
                         </div>
                         @endif
                     </div>
@@ -193,6 +206,38 @@
             </div>
         </div>
     </div>
+
+    {{-- MODAL KONFIRMASI LAPOR ERROR SECURITY (INDOOR) --}}
+    <div id="modalSecurityReportIndoorCctv" class="fixed inset-0 z-[999] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeSecurityReportIndoorModal()"></div>
+        <div id="modalSecurityReportIndoorPanel" class="relative z-10 w-full max-w-sm mx-4 rounded-2xl border border-red-500/30 bg-gray-900 shadow-2xl p-6 space-y-4 transition-all duration-300 scale-95 opacity-0">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Konfirmasi Lapor Error</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Laporkan error pada <span id="securityReportIndoorCctvName" class="text-white font-semibold"></span>?</p>
+                </div>
+            </div>
+            <div class="rounded-lg bg-gray-800/60 border border-white/5 p-3 text-xs text-gray-300 space-y-1">
+                <p>Sistem akan langsung:</p>
+                <ul class="list-disc list-inside text-gray-400 space-y-0.5 text-[11px]">
+                    <li>Mengubah status CCTV menjadi <span class="text-red-400 font-medium">Error</span></li>
+                    <li>Memicu alarm notifikasi sistem</li>
+                    <li>Mencatat pelapor otomatis atas nama <span class="text-white font-medium">{{ auth()->user()->name }}</span></li>
+                </ul>
+            </div>
+            <div class="flex gap-2">
+                <button id="btnCancelSecurityReportIndoor" type="button" onclick="closeSecurityReportIndoorModal()" class="flex-1 px-3 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 text-sm font-medium">Batal</button>
+                <button id="btnConfirmSecurityReportIndoor" type="button" onclick="submitSecurityReportIndoor()" class="flex-1 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Ya, Laporkan Error</button>
+            </div>
+        </div>
+    </div>
+
         <div id="modalAddCctv" class="fixed flex inset-0 z-[999] items-center justify-center hidden ">
             <div id="modalBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
             <div class="relative z-10 w-full max-w-md mx-4 rounded-2xl border border-white/10 bg-gray-900 shadow-2xl p-6 space-y-4
@@ -503,6 +548,7 @@
             updateCctv: "{{ url('/maintenance/cctvs') }}/__CCTV__",
             markMaintenance: "{{ url('/maintenance/cctvs') }}/__CCTV__/mark-maintenance",
             markError: "{{ url('/maintenance/cctvs') }}/__CCTV__/mark-error",
+            securityReportError: "{{ url('/maintenance/cctvs') }}/__CCTV__/security-report-error",
         };
     </script>
 
@@ -839,6 +885,17 @@ function hexToRgba(hex, alpha) {
 
     byId('errorFormWrap')?.classList.add('hidden');
     byId('errorDescription') && (byId('errorDescription').value = '');
+    const secBtn = byId('btnSecurityReportError');
+    const secStatus = byId('securityIndoorErrorStatus');
+    if (secBtn && secStatus) {
+        if (cctv.is_error) {
+            secStatus.classList.remove('hidden');
+            secBtn.classList.add('hidden');
+        } else {
+            secStatus.classList.add('hidden');
+            secBtn.classList.remove('hidden');
+        }
+    }
 const ackWrap = byId('ackWrap');
 if (ackWrap) {
     const isAcknowledged = !!cctv.error_acknowledged_at;
@@ -1220,6 +1277,56 @@ async function markError() {
         clearFieldError('errorDescription');
         byId('technicianName').value = '';
         clearFieldError('technicianName');
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        window.unlockSubmit(btn);
+    }
+}
+
+function openSecurityReportIndoorModal() {
+    if (!selectedCctv) return;
+    const nameEl = byId('securityReportIndoorCctvName');
+    if (nameEl) nameEl.textContent = selectedCctv.name;
+    const m = byId('modalSecurityReportIndoorCctv');
+    const p = byId('modalSecurityReportIndoorPanel');
+    if (!m || !p) return;
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    requestAnimationFrame(() => {
+        p.classList.remove('scale-95', 'opacity-0');
+        p.classList.add('scale-100', 'opacity-100');
+    });
+}
+
+function closeSecurityReportIndoorModal() {
+    const m = byId('modalSecurityReportIndoorCctv');
+    const p = byId('modalSecurityReportIndoorPanel');
+    if (!m || !p) return;
+    p.classList.remove('scale-100', 'opacity-100');
+    p.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }, 200);
+}
+
+async function submitSecurityReportIndoor() {
+    if (!selectedCctv) return;
+    const btn = byId('btnConfirmSecurityReportIndoor');
+    if (!window.lockSubmit(btn, 'Melaporkan...')) return;
+
+    try {
+        const resp = await apiFetch(routeTemplate(window.__ROUTES__.securityReportError, selectedCctv.id), {
+            method: 'POST'
+        });
+        selectedCctv = resp.cctv;
+        replaceCctvInCurrentFloor(resp.cctv);
+        refreshSingleMarker(resp.cctv);
+        showCctvInfo(resp.cctv);
+        renderFloorTabs();
+        showToast('Error CCTV berhasil dilaporkan.', 'error');
+        closeSecurityReportIndoorModal();
     } catch (err) {
         showToast(err.message, 'error');
     } finally {

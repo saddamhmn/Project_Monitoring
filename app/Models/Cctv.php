@@ -20,22 +20,20 @@ class Cctv extends Model
         'is_error',
         'last_maintenance_at',
         'last_maintained_by_user_id',
-        'error_acknowledged_at',        
+        'error_acknowledged_at',
         'error_acknowledged_by_user_id',
     ];
 
     protected $casts = [
-        'is_outdoor'          => 'boolean',
-        'x_norm'              => 'float',
-        'y_norm'              => 'float',
-        'lat'                 => 'float',
-        'lng'                 => 'float',
-        'is_error'            => 'boolean',
+        'is_outdoor' => 'boolean',
+        'x_norm' => 'float',
+        'y_norm' => 'float',
+        'lat' => 'float',
+        'lng' => 'float',
+        'is_error' => 'boolean',
         'last_maintenance_at' => 'datetime',
-        'error_acknowledged_at'    => 'datetime',
+        'error_acknowledged_at' => 'datetime',
     ];
-
-
 
     public function building(): BelongsTo
     {
@@ -63,31 +61,38 @@ class Cctv extends Model
     }
 
     public function latestMaintenanceLog(): \Illuminate\Database\Eloquent\Relations\HasOne
-{
-    return $this->hasOne(CctvMaintenanceLog::class)
-                ->latestOfMany('performed_at');
-}
+    {
+        return $this->hasOne(CctvMaintenanceLog::class)
+            ->latestOfMany('performed_at');
+    }
 
     public function latestErrorLog(): \Illuminate\Database\Eloquent\Relations\HasOne
-{
-    return $this->hasOne(CctvErrorLog::class)
-                ->latestOfMany('reported_at');
-}
-
+    {
+        return $this->hasOne(CctvErrorLog::class)
+            ->latestOfMany('reported_at');
+    }
 
     public function getVisualStatusAttribute(): string
-{
-    if ($this->is_error) return 'error';
-    if (!$this->last_maintenance_at) return 'overdue';
+    {
+        if ($this->is_error) {
+            return 'error';
+        }
+        if (! $this->last_maintenance_at) {
+            return 'overdue';
+        }
 
-    $dueHours     = \App\Models\Setting::dueHours();
-    $overdueHours = \App\Models\Setting::overdueHours();
+        $dueHours = \App\Models\Setting::dueHours();
+        $overdueHours = \App\Models\Setting::overdueHours();
 
-    $diffHours = now()->diffInHours($this->last_maintenance_at, false);
+        $diffHours = now()->diffInHours($this->last_maintenance_at, false);
 
+        if ($diffHours <= -$overdueHours) {
+            return 'overdue';
+        }
+        if ($diffHours <= -$dueHours) {
+            return 'due';
+        }
 
-    if ($diffHours <= -$overdueHours) return 'overdue';
-    if ($diffHours <= -$dueHours)     return 'due';
-    return 'normal';
-}
+        return 'normal';
+    }
 }

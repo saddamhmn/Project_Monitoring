@@ -11,7 +11,7 @@ class Log extends Model
         'floor_id',
         'petugas',
         'type',
-        'keterangan'
+        'keterangan',
     ];
 
     public function building()
